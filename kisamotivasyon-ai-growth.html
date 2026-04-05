@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI ile Instagram'da Büyü — 5 Günlük Ücretsiz Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f5f2eb;
+    --cream: #ede8df;
+    --accent: #c8f53b;
+    --accent2: #3bdbf5;
+    --muted: #7a7a6e;
+    --card-bg: #111110;
+    --border: rgba(245,242,235,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--accent);
+  }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    padding: 10px 24px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 2px;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,245,59,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,245,59,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(59,219,245,0.12) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    bottom: -50px; left: -50px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,245,59,0.08) 0%, transparent 70%);
+    z-index: 0;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(200,245,59,0.1);
+    border: 1px solid rgba(200,245,59,0.3);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 10vw, 140px);
+    line-height: 0.92;
+    letter-spacing: -1px;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-title .accent { color: var(--accent); }
+  .hero-title .accent2 { color: var(--accent2); }
+
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(245,242,235,0.65);
+    max-width: 520px;
+    margin: 28px 0 48px;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    padding: 18px 40px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,245,59,0.3); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    border: 1px solid var(--border);
+    padding: 18px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-ghost:hover { border-color: rgba(245,242,235,0.3); background: rgba(245,242,235,0.04); }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 64px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.8s 0.55s ease both;
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-section {
+    padding: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    background: rgba(200,245,59,0.04);
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 18s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 48px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    border-right: 1px solid var(--border);
+  }
+
+  .marquee-item .dot { color: var(--accent); font-size: 20px; }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── SECTION COMMON ── */
+  section { position: relative; z-index: 1; }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 120px 40px;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 6vw, 76px);
+    line-height: 0.95;
+    letter-spacing: 0px;
+  }
+
+  /* ── PROBLEM ── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 64px;
+    border: 1px solid var(--border);
+  }
+
+  .problem-card {
+    background: var(--card-bg);
+    padding: 40px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .problem-card:hover { background: #161614; }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .problem-card:hover::before { opacity: 1; }
+
+  .problem-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: rgba(245,242,235,0.05);
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .problem-text {
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(245,242,235,0.7);
+  }
+
+  .problem-text strong { color: var(--white); }
+
+  /* ── CHALLENGE DAYS ── */
+  .days-section { background: var(--card-bg); }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .day-card {
+    background: var(--black);
+    padding: 32px 24px;
+    border: 1px solid var(--border);
+    position: relative;
+    cursor: default;
+    transition: all 0.3s;
+  }
+  .day-card:hover {
+    background: #0e0e0c;
+    border-color: rgba(200,245,59,0.2);
+    transform: translateY(-4px);
+  }
+
+  .day-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .day-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .day-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .day-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .day-result {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── PROOF ── */
+  .proof-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .proof-card {
+    background: var(--card-bg);
+    padding: 36px;
+    border: 1px solid var(--border);
+  }
+
+  .proof-quote {
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(245,242,235,0.8);
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+
+  .proof-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .proof-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .proof-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .proof-handle { font-size: 12px; color: var(--muted); }
+
+  .proof-result {
+    margin-top: 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-list {
+    margin-top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .how-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 32px;
+    padding: 32px 40px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .how-item:hover { background: #161614; }
+
+  .how-step {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .how-content {}
+  .how-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .how-desc { font-size: 14px; color: var(--muted); }
+
+  .how-tag {
+    background: rgba(200,245,59,0.08);
+    border: 1px solid rgba(200,245,59,0.2);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── FORM SECTION ── */
+  .form-section {
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 120px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .form-left {}
+  .form-promise {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  .promise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .promise-icon {
+    width: 32px; height: 32px;
+    background: rgba(200,245,59,0.1);
+    border: 1px solid rgba(200,245,59,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .promise-text strong { font-weight: 600; color: var(--white); display: block; margin-bottom: 2px; }
+  .promise-text span { font-size: 13px; color: var(--muted); }
+
+  .form-right {}
+
+  .form-card {
+    background: #0d0d0b;
+    border: 1px solid var(--border);
+    padding: 48px;
+    border-radius: 4px;
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .form-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(245,242,235,0.04);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: rgba(200,245,59,0.4); background: rgba(200,245,59,0.03); }
+  .form-input::placeholder { color: rgba(245,242,235,0.25); }
+
+  .form-select {
+    width: 100%;
+    background: rgba(245,242,235,0.04);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .form-submit {
+    width: 100%;
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    padding: 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .form-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .form-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+
+  /* ── ROADMAP ── */
+  .roadmap-section {}
+
+  .roadmap-timeline {
+    margin-top: 64px;
+    position: relative;
+  }
+
+  .roadmap-timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .roadmap-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 32px;
+    padding: 0 0 2px;
+    position: relative;
+  }
+
+  .roadmap-week {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 8px;
+  }
+
+  .week-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .week-circle.active {
+    background: var(--accent);
+    color: var(--black);
+  }
+  .week-circle.upcoming {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .week-circle.done {
+    background: rgba(200,245,59,0.1);
+    border: 1px solid rgba(200,245,59,0.3);
+    color: var(--accent);
+  }
+
+  .roadmap-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 32px 36px;
+    margin-bottom: 2px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .roadmap-content:hover { background: #161614; }
+
+  .roadmap-phase {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .roadmap-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .roadmap-desc {
+    font-size: 14px;
+    color: rgba(245,242,235,0.6);
+    line-height: 1.65;
+    margin-bottom: 20px;
+  }
+
+  .roadmap-tasks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .task-tag {
+    background: rgba(245,242,235,0.04);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 12px;
+    color: rgba(245,242,235,0.6);
+  }
+
+  .roadmap-metric {
+    position: absolute;
+    top: 32px; right: 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: rgba(200,245,59,0.25);
+    letter-spacing: 1px;
+  }
+
+  /* ── FAQ ── */
+  .faq-list {
+    margin-top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .faq-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .faq-q {
+    padding: 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .faq-q:hover { background: rgba(245,242,235,0.02); }
+
+  .faq-arrow {
+    font-size: 20px;
+    color: var(--accent);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .faq-a-inner {
+    padding: 0 32px 24px;
+    font-size: 14px;
+    color: rgba(245,242,235,0.65);
+    line-height: 1.75;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  .faq-item.open .faq-a { max-height: 200px; }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── COUNTDOWN ── */
+  .countdown-bar {
+    background: var(--accent);
+    color: var(--black);
+    text-align: center;
+    padding: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 101;
+  }
+
+  #countdown-timer { font-family: 'Bebas Neue', sans-serif; font-size: 15px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .hero { padding: 0 20px 60px; }
+    .hero-title { font-size: 64px; }
+    .hero-stats { gap: 28px; flex-wrap: wrap; }
+    .section-inner { padding: 80px 20px; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .days-grid { grid-template-columns: 1fr 1fr; }
+    .proof-grid { grid-template-columns: 1fr; }
+    .how-item { grid-template-columns: 60px 1fr; }
+    .how-tag { display: none; }
+    .form-inner { grid-template-columns: 1fr; gap: 40px; }
+    .roadmap-item { grid-template-columns: 60px 1fr; gap: 16px; }
+    .roadmap-metric { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+
+  @media (max-width: 600px) {
+    .days-grid { grid-template-columns: 1fr; }
+    .hero-stats { display: none; }
+  }
+
+  /* scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- COUNTDOWN BAR -->
+<div class="countdown-bar">
+  🔥 Ücretsiz Challenge başlıyor — Kalan süre: <span id="countdown-timer">03:12:48:22</span> &nbsp;·&nbsp; Sadece 200 yer var
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">KISAMOTIVASYON</div>
+  <button class="nav-cta" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Ücretsiz Kaydol →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    Canlı Etkinlik — 26 Nisan'dan İtibaren
+  </div>
+
+  <p class="hero-label">AI ile Instagram Büyüme Challenge 1.0</p>
+
+  <h1 class="hero-title">
+    5 GÜNDE<br>
+    <span class="accent">10.000</span><br>
+    TAKİPÇİ<br>
+    <span class="accent2">KAZANMA</span><br>
+    FORMÜLÜ
+  </h1>
+
+  <p class="hero-sub">
+    AI araçlarını kullanarak sıfırdan büyüyen hesapların ortak stratejisini
+    5 günlük canlı challenge'da adım adım öğren. Yüz gösterme zorunluluğu yok.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#register" class="btn-primary">Ücretsiz Yerim Ayır →</a>
+    <a href="#days" class="btn-ghost">Programa Bak ↓</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">2.400+</div>
+      <div class="stat-label">Kayıtlı Katılımcı</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5 GÜN</div>
+      <div class="stat-label">Canlı Eğitim</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">%100</div>
+      <div class="stat-label">Ücretsiz</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">0 ₺</div>
+      <div class="stat-label">Reklam Bütçesi</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="dot">✦</span> İçerik Stratejisi</div>
+    <div class="marquee-item"><span class="dot">✦</span> AI Hook Yazarlığı</div>
+    <div class="marquee-item"><span class="dot">✦</span> Algoritma Sırları</div>
+    <div class="marquee-item"><span class="dot">✦</span> Viral Reels Formülü</div>
+    <div class="marquee-item"><span class="dot">✦</span> Monetizasyon Sistemi</div>
+    <div class="marquee-item"><span class="dot">✦</span> 0 Reklam Bütçesi</div>
+    <div class="marquee-item"><span class="dot">✦</span> 5 Günlük Uygulama</div>
+    <div class="marquee-item"><span class="dot">✦</span> İçerik Stratejisi</div>
+    <div class="marquee-item"><span class="dot">✦</span> AI Hook Yazarlığı</div>
+    <div class="marquee-item"><span class="dot">✦</span> Algoritma Sırları</div>
+    <div class="marquee-item"><span class="dot">✦</span> Viral Reels Formülü</div>
+    <div class="marquee-item"><span class="dot">✦</span> Monetizasyon Sistemi</div>
+    <div class="marquee-item"><span class="dot">✦</span> 0 Reklam Bütçesi</div>
+    <div class="marquee-item"><span class="dot">✦</span> 5 Günlük Uygulama</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section>
+  <div class="section-inner">
+    <p class="section-label reveal">Sorun nerede?</p>
+    <h2 class="section-title reveal">BÜYÜYEMEME<br>NEDENLERİN</h2>
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-num">01</div>
+        <p class="problem-text"><strong>Her gün içerik üretiyorsun ama takipçi gelmiyor.</strong> Strateji yoksa emek boşa gider. Algoritma ne istediğini anlayamamış hâldesin.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-num">02</div>
+        <p class="problem-text"><strong>Hangi içerik formatının çalıştığını bilmiyorsun.</strong> Reels mi, Stories mi, Carousel mi? Bu soruyu hâlâ test ederek cevaplayamazsın.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-num">03</div>
+        <p class="problem-text"><strong>İçerik fikri bulmak saatler alıyor.</strong> AI'ı nasıl kullanacağını bilmeden haftalar geçiyor, üretim durma noktasına geliyor.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-num">04</div>
+        <p class="problem-text"><strong>Büyüyen hesapların sistemini bilmiyorsun.</strong> Viral olan içerikler şansa bağlı değil — tekrarlanabilir bir formüle sahip.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHALLENGE DAYS -->
+<section class="days-section" id="days">
+  <div class="section-inner">
+    <p class="section-label reveal">5 Günlük Program</p>
+    <h2 class="section-title reveal">HER GÜN<br>BİR SONUÇ</h2>
+    <div class="days-grid">
+      <div class="day-card reveal">
+        <span class="day-num">GÜN 01</span>
+        <span class="day-icon">🎯</span>
+        <div class="day-title">Profil & Niş Tespiti</div>
+        <div class="day-desc">AI ile doğru niş bul, profil biyografini optimize et, ilk 3 ay içerik stratejini oluştur.</div>
+        <div class="day-result">✦ Optimize profil hazır</div>
+      </div>
+      <div class="day-card reveal">
+        <span class="day-num">GÜN 02</span>
+        <span class="day-icon">✍️</span>
+        <div class="day-title">AI Hook Sistemi</div>
+        <div class="day-desc">ChatGPT ile viral hook'lar yaz, caption formülleri öğren, 30 günlük içerik takvimini otomatik oluştur.</div>
+        <div class="day-result">✦ 30 hook stoku hazır</div>
+      </div>
+      <div class="day-card reveal">
+        <span class="day-num">GÜN 03</span>
+        <span class="day-icon">🎬</span>
+        <div class="day-title">Viral Reels Formülü</div>
+        <div class="day-desc">Yüz göstermeden çalışan Reels formatları, AI voiceover kurulumu, hashtag stratejisi.</div>
+        <div class="day-result">✦ İlk Reels yayında</div>
+      </div>
+      <div class="day-card reveal">
+        <span class="day-num">GÜN 04</span>
+        <span class="day-icon">📈</span>
+        <div class="day-title">Algoritma Oyunu</div>
+        <div class="day-desc">Engagement döngüsünü nasıl kıracaksın? Paylaşım zamanlaması, Stories stratejisi, DM funneli.</div>
+        <div class="day-result">✦ Engagement sistemi kurulu</div>
+      </div>
+      <div class="day-card reveal">
+        <span class="day-num">GÜN 05</span>
+        <span class="day-icon">💰</span>
+        <div class="day-title">Monetizasyon Sistemi</div>
+        <div class="day-desc">1.000 takipçiyle bile para kazanmaya başla. Link in bio funneli, dijital ürün lansmanı.</div>
+        <div class="day-result">✦ İlk gelir sistemi aktif</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section>
+  <div class="section-inner">
+    <p class="section-label reveal">Katılımcı Sonuçları</p>
+    <h2 class="section-title reveal">GERÇEK<br>SONUÇLAR</h2>
+    <div class="proof-grid">
+      <div class="proof-card reveal">
+        <p class="proof-quote">"Challenge bitmeden Gün 3'te ilk viral Reels'im 180K görüntüleme aldı. Tamamen AI ile ürettim."</p>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background: rgba(200,245,59,0.15); color: var(--accent);">AY</div>
+          <div>
+            <div class="proof-name">Ayşe Y.</div>
+            <div class="proof-handle">@ayse.dijital</div>
+          </div>
+        </div>
+        <div class="proof-result">+4.200 TAKİPÇİ / 7 GÜN</div>
+      </div>
+      <div class="proof-card reveal">
+        <p class="proof-quote">"Sıfırdan başladım. 30 günde 8.000 takipçiye ulaştım ve ilk dijital ürün satışımı yaptım."</p>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background: rgba(59,219,245,0.15); color: var(--accent2);">MK</div>
+          <div>
+            <div class="proof-name">Mert K.</div>
+            <div class="proof-handle">@mert.içerik</div>
+          </div>
+        </div>
+        <div class="proof-result">+8.000 TAKİPÇİ / 30 GÜN</div>
+      </div>
+      <div class="proof-card reveal">
+        <p class="proof-quote">"AI hook sistemini öğrenince haftalık içerik üretimim 6 saaten 45 dakikaya düştü."</p>
+        <div class="proof-author">
+          <div class="proof-avatar" style="background: rgba(245,235,59,0.15); color: #f5eb3b;">SE</div>
+          <div>
+            <div class="proof-name">Selin E.</div>
+            <div class="proof-handle">@selin.motivasyon</div>
+          </div>
+        </div>
+        <div class="proof-result">45 DAK./HAFTA ÜRETİM</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section>
+  <div class="section-inner">
+    <p class="section-label reveal">Nasıl Çalışır?</p>
+    <h2 class="section-title reveal">KATILMAK<br>ÇOK KOLAY</h2>
+    <div class="how-list">
+      <div class="how-item reveal">
+        <div class="how-step">01</div>
+        <div class="how-content">
+          <div class="how-title">Formu doldur, yerini ayır</div>
+          <div class="how-desc">Sadece isim ve email — 30 saniye yeterli. Hemen onay maili gelir.</div>
+        </div>
+        <div class="how-tag">Ücretsiz</div>
+      </div>
+      <div class="how-item reveal">
+        <div class="how-step">02</div>
+        <div class="how-content">
+          <div class="how-title">Her gün 1 saat canlı katıl</div>
+          <div class="how-desc">YouTube Live üzerinden. Türkiye saatiyle 20:00. Katılamazsan replay linki gelir.</div>
+        </div>
+        <div class="how-tag">5 Gün</div>
+      </div>
+      <div class="how-item reveal">
+        <div class="how-step">03</div>
+        <div class="how-content">
+          <div class="how-title">Günlük görevi uygula</div>
+          <div class="how-desc">Her oturumun sonu bir deliverable. O gün uygulamazsan öğrenmen yarım kalır.</div>
+        </div>
+        <div class="how-tag">Her gün</div>
+      </div>
+      <div class="how-item reveal">
+        <div class="how-step">04</div>
+        <div class="how-content">
+          <div class="how-title">Sonuçları topluluğa paylaş</div>
+          <div class="how-desc">WhatsApp grubunda diğer katılımcılarla ilerle. En iyi sonuç ödül kazanır.</div>
+        </div>
+        <div class="how-tag">Topluluk</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER FORM -->
+<section class="form-section" id="register">
+  <div class="form-inner">
+    <div class="form-left">
+      <p class="section-label reveal">Yerim Ayır</p>
+      <h2 class="section-title reveal">SON<br><span style="color:var(--accent)">YERLER</span></h2>
+      <div class="form-promise reveal">
+        <div class="promise-item">
+          <div class="promise-icon">✓</div>
+          <div class="promise-text">
+            <strong>%100 Ücretsiz</strong>
+            <span>Hiçbir ücret yok, kredi kartı istenmez</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <div class="promise-icon">✓</div>
+          <div class="promise-text">
+            <strong>Yüz Gösterme Zorunluluğu Yok</strong>
+            <span>Anonim profille de büyüme stratejisi öğrenirsin</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <div class="promise-icon">✓</div>
+          <div class="promise-text">
+            <strong>Replay Erişimi</strong>
+            <span>Her oturumun kaydı 48 saat açık kalır</span>
+          </div>
+        </div>
+        <div class="promise-item">
+          <div class="promise-icon">✓</div>
+          <div class="promise-text">
+            <strong>Özel Topluluk Erişimi</strong>
+            <span>WhatsApp grubuna dahil olursun</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-right reveal">
+      <div class="form-card">
+        <div class="form-title">Ücretsiz Yerini Ayır</div>
+        <div class="form-subtitle">26 Nisan saat 20:00 — YouTube Live</div>
+        <div class="form-group">
+          <input class="form-input" type="text" placeholder="Adın Soyadın *" required>
+        </div>
+        <div class="form-group">
+          <input class="form-input" type="email" placeholder="E-posta Adresin *" required>
+        </div>
+        <div class="form-group">
+          <select class="form-select">
+            <option value="" style="background:#111">Mevcut takipçi sayın?</option>
+            <option style="background:#111">0 — 500</option>
+            <option style="background:#111">500 — 2.000</option>
+            <option style="background:#111">2.000 — 10.000</option>
+            <option style="background:#111">10.000+</option>
+          </select>
+        </div>
+        <button class="form-submit" onclick="handleSubmit(event)">YERİMİ AYIR — ÜCRETSİZ →</button>
+        <p class="form-note">🔒 Spam yok. Verilerini paylaşmıyoruz. İstediğinde ayrılabilirsin.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section>
+  <div class="section-inner">
+    <p class="section-label reveal">Challenge Sonrası</p>
+    <h2 class="section-title reveal">90 GÜNLÜK<br>YOL HARİTASI</h2>
+    <div class="roadmap-timeline">
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle active">H 1-2</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">TEMEL</div>
+          <div class="roadmap-phase">Faz 1 — Kuruluş</div>
+          <div class="roadmap-title">Profil & Sistem Kurulumu</div>
+          <div class="roadmap-desc">AI araçlarını kur, niş belirle, ilk 30 içerik fikrini üret, profil optimizasyonunu tamamla.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">ChatGPT kurulumu</span>
+            <span class="task-tag">Niş analizi</span>
+            <span class="task-tag">30 hook stoku</span>
+            <span class="task-tag">Profil biyografi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle active">H 3-4</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">İLK 1K</div>
+          <div class="roadmap-phase">Faz 1 — Üretim</div>
+          <div class="roadmap-title">İlk 1.000 Takipçi Koşusu</div>
+          <div class="roadmap-desc">Günde 1 Reels yayınla, 5 hesapla engagement döngüsü kur, Stories'i aktif kullan.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">Günlük Reels</span>
+            <span class="task-tag">Engagement pod</span>
+            <span class="task-tag">Stories rutini</span>
+            <span class="task-tag">Hashtag testi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle upcoming">H 5-6</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">VİRAL</div>
+          <div class="roadmap-phase">Faz 2 — İvme</div>
+          <div class="roadmap-title">Viral İçerik Testi</div>
+          <div class="roadmap-desc">İlk viral fırsatı yarat. Trending ses + AI içerik kombinasyonu. En az 1 içerik 10K+ ulaşmalı.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">Trend takibi</span>
+            <span class="task-tag">A/B içerik testi</span>
+            <span class="task-tag">Collab stratejisi</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle upcoming">H 7-8</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">5K+</div>
+          <div class="roadmap-phase">Faz 2 — Büyüme</div>
+          <div class="roadmap-title">5.000 Takipçi Eşiği</div>
+          <div class="roadmap-desc">En iyi çalışan içerik formatını klonla, içerik serisini başlat, rakip analizi yap.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">İçerik serisi</span>
+            <span class="task-tag">Rakip analiz</span>
+            <span class="task-tag">Format klonlama</span>
+            <span class="task-tag">DM funneli</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle upcoming">H 9-10</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">GELİR</div>
+          <div class="roadmap-phase">Faz 3 — Monetizasyon</div>
+          <div class="roadmap-title">İlk Gelir Sistemi</div>
+          <div class="roadmap-desc">Link in bio funnelini aktif et, dijital ürün veya affiliate gelirini başlat.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">Link in bio</span>
+            <span class="task-tag">Dijital ürün</span>
+            <span class="task-tag">Affiliate</span>
+            <span class="task-tag">Email liste</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item reveal">
+        <div class="roadmap-week">
+          <div class="week-circle upcoming">H 11-12</div>
+        </div>
+        <div class="roadmap-content">
+          <div class="roadmap-metric">10K</div>
+          <div class="roadmap-phase">Faz 3 — Ölçekleme</div>
+          <div class="roadmap-title">10.000 Takipçi & Otomasyon</div>
+          <div class="roadmap-desc">İçerik üretimini %80 otomatize et, kazandığını sisteme reinvest et, influencer ortaklıkları kur.</div>
+          <div class="roadmap-tasks">
+            <span class="task-tag">Otomasyon araçları</span>
+            <span class="task-tag">Brand deal</span>
+            <span class="task-tag">İçerik sistemi</span>
+            <span class="task-tag">Ölçekleme</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="section-inner">
+    <p class="section-label reveal">Sorular</p>
+    <h2 class="section-title reveal">MERAK<br>EDİLENLER</h2>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Gerçekten ücretsiz mi? <span class="faq-arrow">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">Evet, 5 günlük challenge tamamen ücretsiz. Kredi kartı istenmez, gizli ücret yok. Challenge bitiminde isteğe bağlı bir ileri program sunulacak ama bu zorunlu değil.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Hiç deneyimim yoksa da katılabilir miyim? <span class="faq-arrow">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">Evet, bu program sıfırdan başlayanlar için tasarlandı. Instagram ya da AI araçları hakkında önceden bilgi sahibi olman gerekmiyor. Her adım baştan anlatılıyor.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Yüzümü göstermek zorunda mıyım? <span class="faq-arrow">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">Hayır. Challenge boyunca yüz göstermeden büyüyen hesapların tüm stratejisini öğreneceksin. AI voiceover, faceless içerik formatları ve anonim niş hesap kurulumu tam olarak anlatılıyor.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Canlıya katılamazsam ne olur? <span class="faq-arrow">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">Her oturumun replay linki kayıtlı katılımcılara 48 saat içinde iletilir. Ancak canlıda katılmak çok daha etkili — sorularını sorabilirsin ve anlık geri bildirim alırsın.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Hangi AI araçlarını kullanacağız? <span class="faq-arrow">+</span>
+        </div>
+        <div class="faq-a">
+          <div class="faq-a-inner">Ağırlıklı olarak ChatGPT (ücretsiz plan yeterli), CapCut ve Canva kullanılacak. Tüm araçlar ücretsiz planlarıyla gösterilecek — ek ücret gerektiren bir şey yok.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section style="background: var(--card-bg); border-top: 1px solid var(--border);">
+  <div class="section-inner" style="text-align: center; padding: 100px 40px;">
+    <p class="section-label reveal" style="justify-content: center; display: flex;">Son Şans</p>
+    <h2 class="section-title reveal" style="font-size: clamp(48px, 8vw, 100px);">
+      YERLER<br><span style="color:var(--accent)">DOLUYOR</span>
+    </h2>
+    <p style="font-size: 17px; color: rgba(245,242,235,0.55); max-width: 480px; margin: 24px auto 48px; font-weight: 300;" class="reveal">
+      200 kişilik challenge. Kalan yer için bugün kaydol.
+    </p>
+    <a href="#register" class="btn-primary reveal" style="font-size: 16px; padding: 20px 56px;">
+      Ücretsiz Yerim Ayır →
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">KISAMOTIVASYON</div>
+  <div class="footer-copy">© 2025 Kısamotivasyon · AI ile Instagram Büyüme Challenge</div>
+</footer>
+
+<script>
+  // Countdown
+  function updateCountdown() {
+    const target = new Date();
+    target.setDate(target.getDate() + 3);
+    target.setHours(20, 0, 0, 0);
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) { document.getElementById('countdown-timer').textContent = 'BAŞLADI!'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000).toString().padStart(2,'0');
+    const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2,'0');
+    const s = Math.floor((diff % 60000) / 1000).toString().padStart(2,'0');
+    document.getElementById('countdown-timer').textContent = `${d} GÜN ${h}:${m}:${s}`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // FAQ
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target;
+    btn.textContent = '✓ YERİN AYRILD! MAİL GELİYOR...';
+    btn.style.background = '#3bdbf5';
+    setTimeout(() => {
+      btn.textContent = 'YERİMİ AYIR — ÜCRETSİZ →';
+      btn.style.background = 'var(--accent)';
+    }, 3000);
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
